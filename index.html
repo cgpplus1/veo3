@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Veo 3 Video Generator - Auto 4K 60fps</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-dark text-light">
+<div class="container py-5">
+  <h2 class="mb-4">🎬 Veo 3 Video Generator</h2>
+  
+  <!-- Info Banner -->
+  <div class="alert alert-info mb-4">
+    <h6 class="alert-heading">✨ Auto 4K 60fps Conversion</h6>
+    <p class="mb-0">All generated videos will be automatically converted to 4K (3840x2160) at 60fps for maximum quality!</p>
+  </div>
+
+  <!-- API Key -->
+  <div class="mb-4">
+    <label class="form-label">🔑 Enter API Key</label>
+    <input id="apiKey" type="text" class="form-control" placeholder="Enter Gemini API Key">
+    <button onclick="setKey()" class="btn btn-success mt-2">Set API Key</button>
+    <div id="keyStatus" class="mt-2 fw-bold"></div>
+  </div>
+
+  <hr class="border-light">
+
+  <!-- Prompts Section -->
+  <div class="row">
+    <!-- Left: Text Prompt -->
+    <div class="col-md-6 mb-3">
+      <label class="form-label">📝 Prompt (Text)</label>
+      <textarea id="promptText" class="form-control" rows="8" placeholder="Describe your video here..."></textarea>
+    </div>
+
+    <!-- Right: JSON Prompt -->
+    <div class="col-md-6 mb-3">
+      <label class="form-label">📝 Prompt (JSON)</label>
+      <textarea id="promptJson" class="form-control" rows="8" placeholder='[
+  {
+    "step": 1,
+    "description": "A woman smiles at the camera inside a store.",
+    "timing": "seconds 1-3",
+    "dialogue": "Selamat datang di toko kami!"
+  },
+  {
+    "step": 2,
+    "description": "She shows a product to the camera.",
+    "timing": "seconds 4-6",
+    "dialogue": "Produk ini sangat nyaman dipakai."
+  }
+]'></textarea>
+    </div>
+  </div>
+
+  <!-- Upload + Settings -->
+  <div class="mb-3">
+    <label class="form-label">🖼️ Upload Image (optional)</label>
+    <input id="image" type="file" class="form-control">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">📏 Initial Resolution <small class="text-muted">(will be upscaled to 4K)</small></label>
+    <select id="resolution" class="form-select">
+      <option value="1080x1920">1080x1920 (Full HD Portrait) → 4K</option>
+      <option value="720x1280" selected>720x1280 (HD Portrait) → 4K</option>
+      <option value="540x960">540x960 → 4K</option>
+      <option value="360x640">360x640 → 4K</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">⚙️ Model</label>
+    <select id="model" class="form-select">
+      <option value="veo-3.0-generate-preview">Veo 3 (Preview)</option>
+      <option value="veo-3.0-fast-generate-preview">Veo 3 Fast (Preview)</option>
+      <option value="veo-3.0-generate-001">Veo 3 (GA)</option>
+      <option value="veo-3.0-fast-generate-001">Veo 3 Fast (GA)</option>
+    </select>
+  </div>
+
+  <button onclick="generateVideo()" class="btn btn-primary">🚀 Generate Video (Auto 4K 60fps)</button>
+
+  <!-- Progress -->
+  <div id="progress" class="progress mt-4 d-none">
+    <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 5%">Starting...</div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="mt-4"></div>
+</div>
+
+<script>
+async function setKey() {
+  const apiKey = document.getElementById("apiKey").value;
+  const res = await fetch("http://localhost:3000/set-key", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ apiKey })
+  });
+
+  const data = await res.json();
+  const statusDiv = document.getElementById("keyStatus");
+
+  if (data.success) {
+    statusDiv.innerHTML = `<span class="text-success">✅ API Key valid</span>`;
+  } else {
+    statusDiv.innerHTML = `<span class="text-danger">❌ API Key tidak valid</span>`;
+  }
+}
+
+async function generateVideo() {
+  let prompt = document.getElementById("promptText").value.trim();
+  let promptJson = document.getElementById("promptJson").value.trim();
+
+  // kalau JSON diisi, pakai JSON (lebih prioritas)
+  if (promptJson) {
+    try {
+      prompt = JSON.stringify(JSON.parse(promptJson));
+    } catch (e) {
+      document.getElementById("result").innerHTML = `<div class="alert alert-danger">❌ JSON tidak valid!</div>`;
+      return;
+    }
+  }
+
+  if (!prompt) {
+    document.getElementById("result").innerHTML = `<div class="alert alert-warning">⚠️ Isi salah satu prompt (Text atau JSON)</div>`;
+    return;
+  }
+
+  const resolution = document.getElementById("resolution").value;
+  const model = document.getElementById("model").value;
+  const imageFile = document.getElementById("image").files[0];
+
+  const formData = new FormData();
+  formData.append("prompt", prompt);
+  formData.append("resolution", resolution);
+  formData.append("model", model);
+  if (imageFile) formData.append("image", imageFile);
+
+  // Reset UI
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("progress").classList.remove("d-none");
+  const bar = document.getElementById("progressBar");
+  bar.style.width = "5%";
+  bar.innerText = "Starting generation...";
+
+  // Simulasi progress dengan tahapan yang lebih detail
+  let fakeProgress = 5;
+  const stages = [
+    "Generating video...",
+    "Processing frames...", 
+    "Converting to 4K...",
+    "Optimizing 60fps...",
+    "Finalizing..."
+  ];
+  let currentStage = 0;
+  
+  const interval = setInterval(() => {
+    if (fakeProgress < 85) {
+      fakeProgress += 3;
+      if (fakeProgress > 20 * (currentStage + 1) && currentStage < stages.length - 1) {
+        currentStage++;
+      }
+      bar.style.width = fakeProgress + "%";
+      bar.innerText = `${stages[currentStage]} ${fakeProgress}%`;
+    }
+  }, 3000);
+
+  const res = await fetch("http://localhost:3000/generate", {
+    method: "POST",
+    body: formData
+  });
+
+  clearInterval(interval);
+
+  const data = await res.json();
+  if (data.success) {
+    bar.style.width = "100%";
+    bar.classList.remove("bg-info");
+    
+    let alertClass = "alert-success";
+    let statusText = "✅ 4K 60fps video ready!";
+    let resolutionInfo = "🎯 <strong>Resolution:</strong> 4K (3840x2160) at 60fps";
+    
+    // Handle warning for fallback (original quality)
+    if (data.warning) {
+      bar.classList.add("bg-warning");
+      bar.innerText = "⚠️ Original quality (4K failed)";
+      alertClass = "alert-warning";
+      statusText = "⚠️ Video Generated (Original Quality)";
+      resolutionInfo = "🎯 <strong>Resolution:</strong> Original quality (4K conversion failed)";
+    } else {
+      bar.classList.add("bg-success");
+      bar.innerText = statusText;
+    }
+    
+    document.getElementById("result").innerHTML = `
+      <div class="alert ${alertClass}">
+        <h5>${statusText}</h5>
+        <p class="mb-2">${resolutionInfo}</p>
+        ${data.fileSize ? `<p class="mb-2">📊 <strong>File Size:</strong> ${data.fileSize}</p>` : ''}
+        ${data.warning ? `<p class="mb-2">⚠️ <strong>Note:</strong> ${data.warning}</p>` : ''}
+        <p class="mb-0">📁 Auto-delete in 10 minutes</p>
+      </div>
+      <div class="card bg-secondary">
+        <div class="card-body">
+          <video src="http://localhost:3000${data.url}" controls class="w-100 rounded shadow" style="max-height: 500px;">
+            Your browser does not support the video tag.
+          </video>
+          <div class="mt-3">
+            <a href="http://localhost:3000${data.url}" 
+   download="video_result.mp4" 
+   class="btn btn-success me-2">
+  📥 Download Video ${data.warning ? '(Original)' : '(4K)'}
+</a>
+            <small class="text-muted">File will be automatically deleted in 10 minutes</small>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    bar.classList.remove("bg-info");
+    bar.classList.add("bg-danger");
+    bar.style.width = "100%";
+    bar.innerText = "❌ Generation Failed!";
+    document.getElementById("result").innerHTML = `<div class="alert alert-danger">❌ ${data.error}</div>`;
+  }
+}
+</script>
+</body>
+</html>

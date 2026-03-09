@@ -1,0 +1,100 @@
+Berikut step-by-step sesuai permintaanmu:
+
+1. Install FFmpeg lewat Chocolatey
+
+Buka PowerShell (Run as Administrator) lalu jalankan:
+
+choco install ffmpeg -y
+
+
+Verifikasi:
+
+ffmpeg -version
+ffprobe -version
+
+
+Kalau muncul versi, berarti sudah berhasil. Kalau hanya ffmpeg ada tapi ffprobe tidak, pastikan paket Chocolatey yang dipasang adalah versi ffmpeg full build.
+
+2. Install Node.js manual
+
+Buka nodejs.org
+https://nodejs.org
+
+Download LTS (Recommended for most users).
+
+Jalankan installer → Centang opsi “Add to PATH” → Next → Install.
+
+Verifikasi:
+
+node -v
+npm -v
+
+3. Install Python manual
+
+Download dari python.org/downloads
+ (pilih versi terbaru 3.x).
+
+Jalankan installer → Centang “Add Python to PATH” di awal wizard → Install Now.
+
+Verifikasi:
+
+python --version
+pip --version
+
+4. Tambahkan ke Environment Variables (kalau tidak otomatis masuk PATH)
+
+Kalau saat ffmpeg, python, atau node tidak dikenali, tambahkan manual:
+
+Tekan Win + R → ketik SystemPropertiesAdvanced → Enter.
+
+Klik Environment Variables.
+
+Di bagian System variables → pilih Path → Edit.
+
+Tambahkan path berikut sesuai lokasi instalasi:
+
+FFmpeg (Chocolatey):
+
+C:\ProgramData\chocolatey\bin
+
+
+Node.js (manual install default):
+
+C:\Program Files\nodejs\
+
+
+Python (manual install default):
+
+C:\Users\<USERNAME>\AppData\Local\Programs\Python\Python3x\
+C:\Users\<USERNAME>\AppData\Local\Programs\Python\Python3x\Scripts\
+
+
+(ganti <USERNAME> dan 3x sesuai folder di PC kamu)
+
+Klik OK → restart PowerShell/Command Prompt.
+
+Coba ulangi:
+
+ffmpeg -version
+node -v
+npm -v
+python --version
+pip --version
+
+5. Jalankan server
+
+Di folder project (yang ada server.mjs dan index.html), jalankan:
+
+npm install
+node server.mjs
+
+
+Server akan otomatis buka http://localhost:3000/index.html.
+
+Kalau ffmpeg atau ffprobe tidak terdeteksi, server.mjs sudah ada check dan kasih error.
+
+👉 Jadi ringkasnya:
+
+FFmpeg → install via Chocolatey.
+
+Node.js + Python → install manual, centang Add to PATH, atau kalau tidak muncul tambahkan path sesuai poin 4.
